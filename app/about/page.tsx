@@ -52,7 +52,7 @@ const WHO_WE_HELP = [
     description:
       "Understand your customers and category in depth. From brand tracking to concept testing, we turn consumer signal into action.",
     points: [
-      "Verified consumer panels across 25+ countries",
+      "Verified consumer panels across international markets",
       "Brand health, segmentation & concept testing",
       "Insight delivered in days, not quarters",
     ],
@@ -93,16 +93,18 @@ export default function AboutPage() {
             Turning data into decisions for global enterprises
           </h1>
           <p className="mx-auto mt-6 max-w-2xl text-lg font-light leading-relaxed text-slate-300">
-            For over a decade, Maction Consulting has partnered with leading brands, institutions,
-            and governments to deliver rigorous market research, advanced analytics, and
-            business consulting — across more than 25 countries.
+            Since 2015, Maction Consulting has partnered with corporate clients, international
+            research agencies and academic institutions to deliver rigorous market research,
+            advanced analytics and end-to-end research execution.
           </p>
         </div>
       </section>
 
       {/* Stats */}
       <section className="border-b border-slate-100 bg-white py-16">
-        <div className="mx-auto grid max-w-7xl grid-cols-2 gap-8 px-6 text-center md:grid-cols-4">
+        {/* Unverifiable counts were removed, so this renders however many
+            confirmed facts remain rather than assuming a four-up grid. */}
+        <div className="mx-auto flex max-w-7xl flex-wrap justify-center gap-x-16 gap-y-8 px-6 text-center">
           {COMPANY_STATS.map((stat) => (
             <div key={stat.label} className="space-y-1">
               <p className="text-4xl font-black text-brand md:text-5xl">{stat.value}</p>
@@ -120,20 +122,26 @@ export default function AboutPage() {
           <SectionHeading
             align="left"
             eyebrow="Our Story"
-            title="Research-led, technology-enabled"
-            description="Maction was founded to close the gap between data collection and confident decision-making."
+            title="Our journey since 2015"
+            description="Maction was founded in 2015 to close the gap between data collection and confident decision-making."
           />
           <div className="space-y-6 text-lg leading-relaxed text-gray-700">
             <p>
-              What began as a specialist market research practice has grown into a full-service
-              insights and analytics partner. Today our teams combine primary research, data
-              science, and advanced analytics to help clients understand markets, customers, and
-              competitive dynamics with precision.
+              Maction is headquartered in Ahmedabad and operates data collection offices. What began
+              as a specialist market research practice has grown into a full-service insights and
+              analytics partner, combining primary research, data analytics and research execution
+              under one roof.
             </p>
             <p>
-              We work across the full decision lifecycle — from sizing an opportunity and validating
-              a concept, through to building the analytics infrastructure that keeps insight flowing
-              long after a project ends.
+              Our teams bring together research design, fieldwork management, quality assurance,
+              statistical analysis and reporting — so a study can be scoped, fielded, processed and
+              delivered without being handed between vendors.
+            </p>
+            <p>
+              We work with corporate clients, international research agencies and academic
+              institutions, across the full decision lifecycle — from sizing an opportunity and
+              validating a concept, through to building the analytics infrastructure that keeps
+              insight flowing long after a project ends.
             </p>
           </div>
         </div>
@@ -237,10 +245,12 @@ export default function AboutPage() {
       {/* Accreditations */}
       <section className="bg-slate-50 py-24">
         <div className="mx-auto max-w-5xl px-6">
+          {/* Membership/validity wording intentionally omitted — see ACCREDITATIONS
+              in lib/site.ts. Currency of each credential is unconfirmed. */}
           <SectionHeading
             eyebrow="Trust & Compliance"
-            title="Accreditations & Memberships"
-            description="Our work meets the standards of the world's leading research and quality bodies."
+            title="Accreditations"
+            description="Research standards and industry bodies our work is aligned with."
           />
           <div className="flex flex-wrap items-center justify-center gap-10">
             {ACCREDITATIONS.map((cert) => (

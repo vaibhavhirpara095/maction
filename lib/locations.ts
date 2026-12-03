@@ -3,9 +3,10 @@
  *
  * `CLIENT_MARKETS` is derived from the client roster rendered in
  * components/sections/trusted-by.tsx — every entry is the home city of a named
- * client, so the map only claims reach we already show logos for. COMPANY_STATS
- * quotes "25+ Countries Served"; add entries here as those markets are
- * confirmed and the map will pick them up with no component changes.
+ * client, so the map only claims reach we already show logos for. There is
+ * deliberately no country count anywhere on the site — the markers themselves
+ * are the evidence. Add entries here as further markets are confirmed and the
+ * map will pick them up with no component changes.
  *
  * `OFFICE_LOCATIONS` mirrors OFFICES in lib/site.ts.
  */

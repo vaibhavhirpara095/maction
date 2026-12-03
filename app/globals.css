@@ -42,6 +42,24 @@
   --color-brand: var(--brand);
   --color-brand-foreground: var(--brand-foreground);
   --color-brand-accent: var(--brand-accent);
+  /* Proposed navy/orange direction — PREVIEW ONLY.
+     Additive: no live component references these yet, so adding them changes
+     nothing on the existing pages. Consumed solely by
+     /design-preview/brand-direction until the direction is approved. */
+  --color-navy: var(--navy);
+  --color-navy-soft: var(--navy-soft);
+  --color-navy-tint: var(--navy-tint);
+  --color-brand-orange: var(--brand-orange);
+  --color-brand-orange-tint: var(--brand-orange-tint);
+  --color-line: var(--line);
+  /* Industry-page surfaces. Scoped by the `ind-` prefix and consumed only by
+     /industries and /industries/[slug]; adding them changes nothing elsewhere. */
+  --color-ind-base: var(--ind-base);
+  --color-ind-raised: var(--ind-raised);
+  --color-ind-deep: var(--ind-deep);
+  --color-ind-deep-soft: var(--ind-deep-soft);
+  --color-ind-line: var(--ind-line);
+  --color-ind-line-deep: var(--ind-line-deep);
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
@@ -79,6 +97,40 @@
   --brand: oklch(0.546 0.245 262.881);
   --brand-foreground: oklch(0.985 0 0);
   --brand-accent: oklch(0.705 0.213 47.604);
+  /* Proposed navy/orange direction — PREVIEW ONLY, nothing live reads these.
+     Navy is the primary accent; orange is secondary and matches the logo mark
+     (same value as --brand-accent above, kept separate so the live token can
+     stay untouched until the direction is signed off). */
+  --navy: #0f2a4a;
+  --navy-soft: #1c3f66;
+  --navy-tint: #eef2f7;
+  --brand-orange: oklch(0.705 0.213 47.604);
+  --brand-orange-tint: #fff2e8;
+  --line: #e4e8ee;
+
+  /* Industry-page surfaces — aliases of the palette the rest of the site
+     already uses, so these pages sit inside the brand rather than beside it:
+       ind-base      = slate-50   (the site's standard light section)
+       ind-raised    = white      (the site's card surface)
+       ind-deep      = slate-950  (the site's dark band)
+       ind-deep-soft = slate-900
+       ind-line      = slate-200  (the site's border weight)
+       ind-line-deep = slate-800
+     Kept as named tokens so the industry sections stay internally consistent
+     and a future palette change is a one-line edit. Contrast on these
+     surfaces, with blue-600 as the accent (as elsewhere on the site):
+       slate-900 on ind-base ..... ~15:1
+       slate-700 on ind-base ..... ~9:1
+       brand/blue-600 on white ... ~5.2:1  (AA normal text)
+       white on ind-deep ......... ~19:1
+       slate-300 on ind-deep ..... ~13:1
+       blue-400 on ind-deep ...... ~8:1 */
+  --ind-base: #f8fafc;
+  --ind-raised: #ffffff;
+  --ind-deep: #020617;
+  --ind-deep-soft: #0f172a;
+  --ind-line: #e2e8f0;
+  --ind-line-deep: #1e293b;
   --sidebar: oklch(0.985 0 0);
   --sidebar-foreground: oklch(0.145 0 0);
   --sidebar-primary: oklch(0.205 0 0);
@@ -198,5 +250,16 @@ a[href^="tel"] * {
     animation-iteration-count: 1 !important;
     scroll-behavior: auto !important;
     transition-duration: 0.01ms !important;
+  }
+
+  /* The rule above only removes the tween — a hover lift would still jump to
+     its translated position. `.hover-lift` opts an element into the raise
+     effect, and this cancels the movement outright for reduced-motion users,
+     leaving the colour/shadow feedback intact. */
+  .hover-lift:hover,
+  .hover-lift:focus-visible,
+  .hover-lift:focus-within,
+  .hover-lift:active {
+    transform: none !important;
   }
 }

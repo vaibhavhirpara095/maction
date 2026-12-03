@@ -1,14 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ArrowRight, AlertTriangle, Lightbulb, Check } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { ArrowRight } from "lucide-react";
 import Faq from "@/components/sections/faq";
-import { INDUSTRIES, getIndustryBySlug, getIndustryFaqs } from "@/lib/industries";
+import MotionReveal from "@/components/shared/motion-reveal";
+import { INDUSTRIES, getIndustryBySlug } from "@/lib/industries";
 import Breadcrumbs from "@/components/shared/breadcrumbs";
 import ServiceJsonLd from "@/components/seo/service-json-ld";
 import { SITE_URL } from "@/lib/env";
-import { SERVICES } from "@/lib/services";
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -33,368 +32,385 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
+/** Section shell — one place for the page's vertical rhythm and anchor offset. */
+function Section({
+  id,
+  tone = "base",
+  children,
+}: {
+  id?: string;
+  tone?: "base" | "raised" | "deep";
+  children: React.ReactNode;
+}) {
+  const toneClass =
+    tone === "deep"
+      ? "bg-slate-950 text-white"
+      : tone === "raised"
+        ? "bg-ind-raised text-slate-900"
+        : "bg-ind-base text-slate-900";
+
+  return (
+    <section id={id} className={`scroll-mt-24 px-6 py-16 md:px-12 md:py-24 ${toneClass}`}>
+      <div className="mx-auto max-w-6xl">{children}</div>
+    </section>
+  );
+}
+
+/** Eyebrow + heading pair, so every section announces itself identically. */
+function SectionHead({
+  eyebrow,
+  title,
+  lead,
+  onDeep = false,
+}: {
+  eyebrow: string;
+  title: string;
+  lead?: string;
+  onDeep?: boolean;
+}) {
+  return (
+    // One reveal per section head. MotionReveal renders a plain wrapper with no
+    // animation when the visitor prefers reduced motion.
+    <MotionReveal className="max-w-3xl" y={16} duration={0.45}>
+      <p
+        className={`text-xs font-bold uppercase tracking-[0.18em] ${
+          onDeep ? "text-blue-400" : "text-brand"
+        }`}
+      >
+        {eyebrow}
+      </p>
+      <h2
+        className={`mt-4 font-serif text-3xl leading-[1.15] tracking-[-0.025em] break-words sm:text-4xl ${
+          onDeep ? "text-white" : "text-slate-900"
+        }`}
+      >
+        {title}
+      </h2>
+      {lead && (
+        <p
+          className={`mt-5 text-lg leading-relaxed ${
+            onDeep ? "text-slate-300" : "text-slate-700"
+          }`}
+        >
+          {lead}
+        </p>
+      )}
+    </MotionReveal>
+  );
+}
+
 export default async function IndustryDetailPage({ params }: Props) {
   const { slug } = await params;
   const industry = getIndustryBySlug(slug);
   if (!industry) notFound();
 
-  const Icon = industry.icon;
   const others = INDUSTRIES.filter((i) => i.slug !== industry.slug).slice(0, 6);
-  const isEditorial = Boolean(industry.researchServices);
 
-  if (isEditorial) {
-    return (
-      <article className="bg-[#f4f1ea] text-slate-950">
-        <section className="relative overflow-hidden px-6 py-20 md:px-12 md:py-28">
-          <div className="mx-auto max-w-7xl">
-            <Breadcrumbs items={[{ label: "Industries", href: "/industries" }, { label: industry.name }]} />
-            <div className="grid gap-12 lg:grid-cols-[1.15fr_0.85fr] lg:items-end">
-              <div>
-                <p className="max-w-sm text-sm font-medium leading-relaxed text-slate-600">
-                  {industry.editorialEyebrow}
-                </p>
-                <h1 className="mt-6 max-w-4xl font-serif text-6xl leading-[0.92] tracking-[-0.06em] text-slate-950 md:text-8xl">
-                  {industry.editorialHero}
-                  <span className="block italic text-orange-700">{industry.editorialAccent}</span>
-                </h1>
-                <p className="mt-8 max-w-xl text-lg leading-relaxed text-slate-700">
-                  {industry.description}
-                </p>
-                <div className="mt-8 flex flex-wrap items-center gap-5">
-                  <Link href="/contact-us" className="inline-flex items-center gap-3 border-b-2 border-slate-950 pb-2 text-sm font-bold">
-                    Start an {industry.name} conversation <ArrowRight className="h-4 w-4" />
-                  </Link>
-                  <a href="#industry-services" className="text-sm font-semibold text-slate-600 underline decoration-slate-300 underline-offset-4">
-                    Explore capabilities
-                  </a>
-                </div>
-              </div>
-              <div className="relative min-h-[360px] overflow-hidden rounded-[2rem] bg-[#d8e2d0] p-8">
-                <div aria-hidden="true" className="absolute -right-20 -top-20 h-64 w-64 rounded-full border-[34px] border-orange-500/80" />
-                <div aria-hidden="true" className="absolute bottom-10 right-10 h-24 w-24 rounded-full bg-orange-300/60 blur-2xl" />
-                <div className="absolute bottom-8 left-8 right-8 rounded-2xl bg-slate-950 p-6 text-white">
-                  <p className="text-xs uppercase tracking-[0.2em] text-orange-300">The question behind the insight</p>
-                  <p className="mt-4 text-2xl font-serif leading-tight">{industry.businessQuestions?.[0]}</p>
-                  <div className="mt-6 flex items-end gap-2" aria-hidden="true">
-                    {[34, 52, 44, 76, 62, 88].map((height, index) => (
-                      <span key={index} className="flex-1 rounded-t bg-orange-400" style={{ height }} />
-                    ))}
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div className="mt-16 grid gap-8 border-t border-slate-300 pt-8 md:grid-cols-3">
-              {industry.editorialTopics?.map((item, index) => (
-                <div key={item} className="flex gap-4">
-                  <span className="font-serif text-3xl text-orange-700">0{index + 1}</span>
-                  <p className="pt-2 font-semibold">{item}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        <section className="bg-white px-6 py-20 md:px-12 md:py-28">
-          <div className="mx-auto max-w-7xl">
-            <div className="grid gap-12 lg:grid-cols-[0.8fr_1.2fr]">
-              <div>
-                <p className="text-sm font-bold uppercase tracking-[0.2em] text-orange-700">The {industry.name} brief</p>
-                <h2 className="mt-5 max-w-md font-serif text-4xl leading-tight tracking-[-0.04em] md:text-5xl">
-                  {industry.editorialSectionHeading}
-                </h2>
-              </div>
-              <div className="max-w-3xl text-lg leading-relaxed text-slate-600">
-                <p>{industry.description}</p>
-                <p className="mt-5">
-                  {industry.editorialSectionLead}
-                </p>
-              </div>
-            </div>
-            <div className="mt-16 grid gap-6 md:grid-cols-2">
-              <div className="rounded-3xl bg-[#f4f1ea] p-8">
-                <p className="text-xs font-bold uppercase tracking-[0.2em] text-slate-500">The tension</p>
-                <h3 className="mt-5 text-2xl font-bold">{industry.editorialTensionHeading}</h3>
-                <p className="mt-4 leading-relaxed text-slate-600">{industry.challenge}</p>
-              </div>
-              <div className="rounded-3xl bg-slate-950 p-8 text-white">
-                <p className="text-xs font-bold uppercase tracking-[0.2em] text-orange-300">The opportunity</p>
-                <h3 className="mt-5 text-2xl font-bold">{industry.editorialOpportunityHeading}</h3>
-                <p className="mt-4 leading-relaxed text-slate-300">{industry.opportunity}</p>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <section id="industry-services" className="bg-[#d8e2d0] px-6 py-20 md:px-12 md:py-28">
-          <div className="mx-auto max-w-7xl">
-            <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
-              <div>
-                <p className="text-sm font-bold uppercase tracking-[0.2em] text-orange-700">What we investigate</p>
-                <h2 className="mt-5 max-w-2xl font-serif text-4xl leading-tight tracking-[-0.04em] md:text-6xl">
-                  {industry.editorialSectionHeading}
-                </h2>
-              </div>
-              <p className="max-w-sm text-sm leading-relaxed text-slate-600">
-                Choose the lens that matches the decision in front of your team.
-              </p>
-            </div>
-            <div className="mt-12 grid gap-x-10 gap-y-0 md:grid-cols-2">
-              {industry.researchServices?.map((service, index) => (
-                <div key={service} className="flex gap-5 border-t border-slate-400/60 py-6">
-                  <span className="font-serif text-2xl text-orange-700">0{index + 1}</span>
-                  <p className="pt-1 text-lg font-semibold text-slate-900">{service}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        <section className="bg-slate-950 px-6 py-20 text-white md:px-12 md:py-28">
-          <div className="mx-auto max-w-7xl">
-            <div className="grid gap-12 lg:grid-cols-[0.8fr_1.2fr]">
-              <div>
-                <p className="text-sm font-bold uppercase tracking-[0.2em] text-orange-300">Questions worth answering</p>
-                <h2 className="mt-5 max-w-md font-serif text-4xl leading-tight tracking-[-0.04em] md:text-5xl">
-                  The right question changes the result.
-                </h2>
-              </div>
-              <div className="grid gap-4">
-                {industry.businessQuestions?.map((question, index) => (
-                  <div key={question} className="flex gap-5 border-b border-slate-700 pb-5 text-lg leading-relaxed text-slate-300">
-                    <span className="font-serif text-orange-300">0{index + 1}</span>
-                    <p>{question}</p>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <section className="bg-white px-6 py-20 md:px-12 md:py-28">
-          <div className="mx-auto max-w-7xl">
-            <div className="grid gap-12 lg:grid-cols-[1fr_0.9fr] lg:items-start">
-              <div>
-                <p className="text-sm font-bold uppercase tracking-[0.2em] text-orange-700">What you take forward</p>
-                <h2 className="mt-5 max-w-xl font-serif text-4xl leading-tight tracking-[-0.04em] md:text-6xl">
-                  Evidence your team can use.
-                </h2>
-                <p className="mt-6 max-w-lg text-lg leading-relaxed text-slate-600">
-                  Every engagement ends with a clear point of view, practical recommendations, and
-                  the working assets needed to move from insight to action.
-                </p>
-              </div>
-              <div className="border-t border-slate-300">
-                {industry.deliverables?.map((deliverable, index) => (
-                  <div key={deliverable} className="flex items-center gap-5 border-b border-slate-300 py-5">
-                    <span className="font-serif text-2xl text-orange-700">0{index + 1}</span>
-                    <span className="font-semibold">{deliverable}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-            <div className="mt-20 rounded-[2rem] bg-orange-700 p-8 text-white md:p-12">
-              <p className="text-sm font-bold uppercase tracking-[0.2em] text-orange-200">Ready when you are</p>
-              <div className="mt-5 flex flex-col justify-between gap-8 md:flex-row md:items-end">
-                <h2 className="max-w-2xl font-serif text-4xl leading-tight md:text-6xl">
-                  Make your next {industry.name} decision with more confidence.
-                </h2>
-                <Link href="/contact-us" className="inline-flex shrink-0 items-center gap-2 rounded-full bg-slate-950 px-6 py-3 text-sm font-bold text-white">
-                  Discuss your project <ArrowRight className="h-4 w-4" />
-                </Link>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <Faq
-          items={industry.faqs ?? getIndustryFaqs(industry.name)}
-          title={`${industry.name} research — common questions`}
-          className="bg-[#f4f1ea] py-20"
-        />
-      </article>
-    );
-  }
+  // Only advertise anchors for sections this sector actually renders.
+  const sectionLinks = [
+    { href: "#overview", label: "Overview" },
+    industry.researchServices?.length ? { href: "#services", label: "Services" } : null,
+    industry.businessQuestions?.length ? { href: "#questions", label: "Questions" } : null,
+    industry.executionSteps?.length ? { href: "#execution", label: "How we work" } : null,
+    industry.deliverables?.length ? { href: "#deliverables", label: "Deliverables" } : null,
+    industry.clientSupport?.length ? { href: "#clients", label: "Who we support" } : null,
+    industry.faqs?.length ? { href: "#faqs", label: "FAQs" } : null,
+  ].filter((x): x is { href: string; label: string } => x !== null);
 
   return (
-    <article>
+    <article className="bg-ind-base">
       <ServiceJsonLd
-        name={`${industry.name} research and analytics`}
-        description={industry.description}
+        name={`${industry.name} market research`}
+        description={industry.seoDescription ?? industry.description}
         url={`${SITE_URL}/industries/${industry.slug}`}
         serviceType={`${industry.name} research`}
       />
-      {/* Hero */}
-      <section className="bg-gradient-to-br from-slate-950 via-slate-900 to-blue-950 py-20 text-white md:py-28">
-        <div className="mx-auto max-w-4xl px-6">
-          <Breadcrumbs items={[{ label: "Industries", href: "/industries" }, { label: industry.name }]} />
-          <Link href="/industries" className="inline-flex items-center gap-2 text-sm text-slate-400 transition-colors hover:text-white">
-            <ArrowLeft className="h-4 w-4" />
-            All Industries
-          </Link>
-          <span className="mt-8 inline-flex rounded-2xl bg-blue-500/10 p-3 text-blue-400">
-            <Icon className="h-7 w-7" />
-          </span>
-          <h1 className="mt-5 text-4xl font-black leading-tight tracking-tight md:text-5xl">
-            {industry.name}
+
+      {/* Header. Uses the same gradient as every other page hero on the site, so
+          sector pages open the way the rest of the site does. Breadcrumbs are
+          styled for dark backgrounds by the shared component, so they finally
+          sit on one. */}
+      <header className="bg-gradient-to-br from-slate-950 via-slate-900 to-blue-950 px-6 py-14 text-white md:px-12 md:py-20">
+        <div className="mx-auto max-w-6xl">
+          <Breadcrumbs
+            items={[{ label: "Industries", href: "/industries" }, { label: industry.name }]}
+          />
+
+          <p className="text-xs font-bold uppercase tracking-[0.18em] text-blue-400">
+            {industry.editorialEyebrow ?? "Industry research"}
+          </p>
+
+          <h1 className="mt-5 max-w-4xl font-serif text-4xl leading-[1.08] tracking-[-0.03em] break-words hyphens-auto sm:text-5xl md:text-6xl">
+            {industry.h1 ?? `${industry.name} market research`}
           </h1>
-          <p className="mt-5 max-w-2xl text-lg font-light leading-relaxed text-slate-300">
+
+          {/* The editorial slogan, kept as a smaller supporting line rather than
+              a second full-size headline competing with the H1. */}
+          {industry.editorialHero && (
+            <p className="mt-5 max-w-2xl font-serif text-xl leading-snug text-slate-300 sm:text-2xl">
+              {industry.editorialHero}{" "}
+              <span className="italic text-blue-400">{industry.editorialAccent}</span>
+            </p>
+          )}
+
+          <p className="mt-6 max-w-2xl text-lg leading-relaxed text-slate-300">
             {industry.description}
           </p>
-          {industry.researchServices && (
-            <div className="mt-8 flex flex-wrap gap-2">
-              {industry.researchServices.slice(0, 3).map((service) => (
-                <span key={service} className="rounded-full border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-medium text-slate-300">
-                  {service}
-                </span>
-              ))}
-            </div>
-          )}
-        </div>
-      </section>
 
-      {/* Challenge / Opportunity */}
-      <section className="bg-white py-20">
-        <div className="mx-auto max-w-5xl px-6">
-          <div className="grid gap-6 md:grid-cols-2">
-            <div className="rounded-3xl border border-slate-100 bg-slate-50 p-8">
-              <h2 className="flex items-center gap-2 text-sm font-bold uppercase tracking-widest text-slate-400">
-                <AlertTriangle className="h-4 w-4 text-brand-accent" />
-                Industry Challenge
-              </h2>
-              <p className="mt-4 leading-relaxed text-slate-700">{industry.challenge}</p>
-            </div>
-            <div className="rounded-3xl border border-slate-100 bg-slate-50 p-8">
-              <h2 className="flex items-center gap-2 text-sm font-bold uppercase tracking-widest text-slate-400">
-                <Lightbulb className="h-4 w-4 text-green-600" />
-                Opportunity & Analytics
-              </h2>
-              <p className="mt-4 leading-relaxed text-slate-700">{industry.opportunity}</p>
-            </div>
+          <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+            <Link
+              href="/contact-us"
+              className="hover-lift group inline-flex items-center justify-center gap-2 rounded-full bg-brand px-7 py-3.5 text-sm font-bold text-white shadow-sm transition-[transform,background-color,box-shadow] duration-200 ease-out hover:-translate-y-0.5 hover:bg-blue-500 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 active:translate-y-0"
+            >
+              Discuss a {industry.name} project
+              <ArrowRight
+                className="h-4 w-4 transition-transform duration-200 ease-out group-hover:translate-x-1"
+                aria-hidden="true"
+              />
+            </Link>
+            <Link
+              href="/industries"
+              className="hover-lift inline-flex items-center justify-center gap-2 rounded-full border border-white/30 px-7 py-3.5 text-sm font-bold text-white transition-[transform,border-color,background-color] duration-200 ease-out hover:-translate-y-0.5 hover:border-white/60 hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 active:translate-y-0"
+            >
+              All sectors
+            </Link>
           </div>
 
-          {/* Capabilities */}
-          <div className="mt-12">
-            <h2 className="text-2xl font-bold text-slate-900">How We Help</h2>
-            <ul className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {industry.capabilities.map((cap) => (
-                <li key={cap} className="flex items-start gap-3 rounded-2xl border border-slate-100 bg-white p-4 text-sm font-medium text-slate-800 shadow-sm">
-                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-brand" />
-                  {cap}
+          {/* On-page navigation — the same pattern /services/[slug] already
+              uses. Scrolls horizontally rather than wrapping on narrow screens. */}
+          {sectionLinks.length > 1 && (
+            <nav aria-label="On this page" className="mt-10 border-t border-ind-line-deep pt-6">
+              <ul className="-mx-6 flex gap-2 overflow-x-auto px-6 pb-1 md:mx-0 md:flex-wrap md:px-0">
+                {sectionLinks.map((link) => (
+                  <li key={link.href} className="shrink-0">
+                    <a
+                      href={link.href}
+                      className="hover-lift inline-block rounded-full border border-ind-line-deep px-4 py-2 text-sm font-medium text-slate-300 transition-[transform,border-color,color,background-color] duration-200 ease-out hover:-translate-y-0.5 hover:border-blue-400/60 hover:bg-white/5 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 active:translate-y-0"
+                    >
+                      {link.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          )}
+        </div>
+      </header>
+
+      {/* Overview */}
+      <Section id="overview">
+        <SectionHead
+          eyebrow={`The ${industry.name} brief`}
+          title={industry.editorialSectionHeading ?? `Understanding the ${industry.name} market`}
+          lead={industry.editorialSectionLead}
+        />
+
+        {industry.editorialTopics && industry.editorialTopics.length > 0 && (
+          <ul className="mt-10 grid gap-5 border-t border-ind-line pt-8 sm:grid-cols-3">
+            {industry.editorialTopics.map((item, index) => (
+              <li key={item} className="flex gap-4">
+                <span className="font-serif text-2xl text-brand" aria-hidden="true">
+                  {String(index + 1).padStart(2, "0")}
+                </span>
+                <p className="min-w-0 pt-1 font-semibold">{item}</p>
+              </li>
+            ))}
+          </ul>
+        )}
+
+        <div className="mt-10 grid gap-5 md:grid-cols-2">
+          <div className="hover-lift rounded-2xl border border-ind-line bg-ind-raised p-7 shadow-sm transition-[transform,box-shadow,border-color] duration-200 ease-out hover:-translate-y-1 hover:border-brand/30 hover:shadow-lg">
+            <p className="text-xs font-bold uppercase tracking-[0.18em] text-slate-600">
+              The tension
+            </p>
+            <h3 className="mt-4 text-xl font-bold">{industry.editorialTensionHeading}</h3>
+            <p className="mt-3 leading-relaxed text-slate-700">{industry.challenge}</p>
+          </div>
+          <div className="hover-lift rounded-2xl bg-slate-950 p-7 text-white shadow-sm transition-[transform,box-shadow] duration-200 ease-out hover:-translate-y-1 hover:shadow-lg">
+            <p className="text-xs font-bold uppercase tracking-[0.18em] text-blue-400">
+              The opportunity
+            </p>
+            <h3 className="mt-4 text-xl font-bold">{industry.editorialOpportunityHeading}</h3>
+            <p className="mt-3 leading-relaxed text-slate-300">{industry.opportunity}</p>
+          </div>
+        </div>
+      </Section>
+
+      {/* Research services */}
+      {industry.researchServices && industry.researchServices.length > 0 && (
+        <Section id="services" tone="raised">
+          <SectionHead
+            eyebrow="What we investigate"
+            title={industry.servicesHeading ?? `${industry.name} research services.`}
+            lead="Choose the lens that matches the decision in front of your team."
+          />
+          <ul className="mt-10 grid gap-x-10 sm:grid-cols-2">
+            {industry.researchServices.map((service, index) => (
+              <li key={service} className="flex gap-5 border-t border-ind-line py-5">
+                <span className="font-serif text-xl text-brand" aria-hidden="true">
+                  {String(index + 1).padStart(2, "0")}
+                </span>
+                <p className="min-w-0 pt-0.5 font-semibold">{service}</p>
+              </li>
+            ))}
+          </ul>
+        </Section>
+      )}
+
+      {/* Business questions */}
+      {industry.businessQuestions && industry.businessQuestions.length > 0 && (
+        <Section id="questions" tone="deep">
+          <SectionHead
+            onDeep
+            eyebrow="Questions worth answering"
+            title="The right question changes the result."
+          />
+          <ul className="mt-10 grid gap-0">
+            {industry.businessQuestions.map((question, index) => (
+              <li
+                key={question}
+                className="flex gap-5 border-b border-ind-line-deep py-5 text-lg leading-relaxed text-slate-300"
+              >
+                <span className="font-serif text-blue-400" aria-hidden="true">
+                  {String(index + 1).padStart(2, "0")}
+                </span>
+                <p className="min-w-0">{question}</p>
+              </li>
+            ))}
+          </ul>
+        </Section>
+      )}
+
+      {/* Execution */}
+      {industry.executionSteps && industry.executionSteps.length > 0 && (
+        <Section id="execution">
+          <SectionHead
+            eyebrow="How the work gets done"
+            title="Research execution, end to end."
+            lead={industry.executionLead}
+          />
+          <div className="mt-10 grid gap-x-10 md:grid-cols-2">
+            {industry.executionSteps.map((step, index) => (
+              <div key={step.title} className="border-t border-ind-line py-6">
+                <div className="flex gap-5">
+                  <span className="font-serif text-xl text-brand" aria-hidden="true">
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
+                  <div className="min-w-0">
+                    <h3 className="text-lg font-bold">{step.title}</h3>
+                    <p className="mt-2 leading-relaxed text-slate-700">{step.body}</p>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </Section>
+      )}
+
+      {/* Deliverables */}
+      {industry.deliverables && industry.deliverables.length > 0 && (
+        <Section id="deliverables" tone="raised">
+          <div className="grid gap-10 lg:grid-cols-[1fr_1fr] lg:items-start">
+            <SectionHead
+              eyebrow="What you take forward"
+              title="Evidence your team can use."
+              lead="Every engagement ends with a clear point of view, practical recommendations, and the working assets needed to move from insight to action."
+            />
+            <ul className="lg:pt-2">
+              {industry.deliverables.map((deliverable, index) => (
+                <li
+                  key={deliverable}
+                  className="flex items-baseline gap-5 border-b border-ind-line py-4 first:border-t"
+                >
+                  <span className="font-serif text-lg text-brand" aria-hidden="true">
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
+                  <span className="min-w-0 font-semibold">{deliverable}</span>
                 </li>
               ))}
             </ul>
           </div>
+        </Section>
+      )}
 
-          {industry.researchServices && (
-            <div className="mt-16">
-              <h2 className="text-2xl font-bold text-slate-900">
-                {industry.name} Research Services
-              </h2>
-              <p className="mt-3 max-w-2xl leading-relaxed text-slate-600">
-                Select the research capability that matches your product, brand, category, or
-                retail growth decision.
-              </p>
-              <ul className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                {industry.researchServices.map((service) => (
-                  <li key={service} className="rounded-2xl border border-slate-100 bg-white p-5 text-sm font-semibold text-slate-800 shadow-sm">
-                    {service}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-
-          {industry.businessQuestions && (
-            <div className="mt-16 rounded-3xl bg-slate-900 p-8 text-white md:p-10">
-              <h2 className="text-2xl font-bold md:text-3xl">
-                Questions {industry.name} research can answer
-              </h2>
-              <ul className="mt-6 grid gap-4 md:grid-cols-2">
-                {industry.businessQuestions.map((question) => (
-                  <li key={question} className="flex items-start gap-3 text-sm leading-relaxed text-slate-300">
-                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-blue-400" />
-                    {question}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-
-          {industry.deliverables && (
-            <div className="mt-16">
-              <h2 className="text-2xl font-bold text-slate-900">
-                What your {industry.name} research project can deliver
-              </h2>
-              <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                {industry.deliverables.map((deliverable) => (
-                  <div key={deliverable} className="rounded-2xl border border-slate-100 bg-slate-50 p-5 text-sm font-medium text-slate-700">
-                    {deliverable}
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
-          <div className="mt-12 rounded-3xl border border-slate-100 bg-slate-50 p-8">
-            <h2 className="text-2xl font-bold text-slate-900">Explore Our Capabilities</h2>
-            <p className="mt-3 max-w-2xl leading-relaxed text-slate-600">
-              Combine industry context with the research, analytics, and consulting capability
-              that matches your decision.
-            </p>
-            <div className="mt-6 grid gap-3 sm:grid-cols-2">
-              {SERVICES.map((service) => (
-                <Link
-                  key={service.slug}
-                  href={`/services/${service.slug}`}
-                  className="group flex items-center justify-between rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-800 transition-colors hover:border-brand hover:text-brand"
-                >
-                  {service.title}
-                  <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-                </Link>
-              ))}
-            </div>
-          </div>
-
-          {/* CTA */}
-          <div className="mt-12 rounded-3xl bg-gradient-to-br from-slate-900 via-slate-800 to-blue-950 p-8 text-center md:p-12">
-            <h2 className="text-2xl font-black text-white md:text-3xl">{industry.cta}</h2>
-            <p className="mx-auto mt-3 max-w-xl text-slate-300">
-              Talk to our {industry.name} specialists about your research and analytics goals.
-            </p>
-            <Button asChild variant="brand" size="lg" className="mt-6 gap-2">
-              <Link href="/contact-us">
-                Get in Touch
-                <ArrowRight className="h-4 w-4" />
-              </Link>
-            </Button>
-          </div>
-        </div>
-      </section>
-
-      {/* FAQ */}
-      <Faq
-        items={industry.faqs ?? getIndustryFaqs(industry.name)}
-        title={`${industry.name} — Common Questions`}
-        className="bg-white py-20"
-      />
-
-      {/* Other industries */}
-      <section className="bg-slate-50 py-16">
-        <div className="mx-auto max-w-5xl px-6">
-          <h2 className="mb-6 text-xl font-black text-slate-900">Other Sectors We Serve</h2>
-          <div className="flex flex-wrap gap-2">
-            {others.map((other) => (
-              <Link
-                key={other.slug}
-                href={`/industries/${other.slug}`}
-                className="rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition-colors hover:border-brand hover:text-brand"
+      {/* Who we support */}
+      {industry.clientSupport && industry.clientSupport.length > 0 && (
+        <Section id="clients">
+          <SectionHead
+            eyebrow="Who we work with"
+            title="Support shaped around the organisation."
+          />
+          <div className="mt-10 grid gap-5 md:grid-cols-3">
+            {industry.clientSupport.map((group) => (
+              <div
+                key={group.audience}
+                className="hover-lift h-full rounded-2xl border border-ind-line bg-ind-raised p-7 shadow-sm transition-[transform,box-shadow,border-color] duration-200 ease-out hover:-translate-y-1 hover:border-brand/30 hover:shadow-lg"
               >
-                {other.name}
-              </Link>
+                <h3 className="font-serif text-xl leading-tight text-slate-900">
+                  {group.audience}
+                </h3>
+                <p className="mt-3 leading-relaxed text-slate-700">{group.detail}</p>
+              </div>
             ))}
           </div>
+        </Section>
+      )}
+
+      {/* FAQ — shared component, unmodified */}
+      {industry.faqs && industry.faqs.length > 0 && (
+        <Faq
+          id="faqs"
+          items={industry.faqs}
+          title={`${industry.name} research — common questions`}
+          className="scroll-mt-24 bg-ind-raised py-16 md:py-24"
+        />
+      )}
+
+      {/* Closing call to action */}
+      <Section tone="deep">
+        <div className="flex flex-col gap-7 md:flex-row md:items-end md:justify-between">
+          <div className="max-w-2xl">
+            <p className="text-xs font-bold uppercase tracking-[0.18em] text-blue-400">
+              Ready when you are
+            </p>
+            <h2 className="mt-4 font-serif text-3xl leading-[1.15] tracking-[-0.025em] break-words sm:text-4xl">
+              Make your next {industry.name} decision with more confidence.
+            </h2>
+          </div>
+          <Link
+            href="/contact-us"
+            className="hover-lift group inline-flex w-full shrink-0 items-center justify-center gap-2 rounded-full bg-brand px-7 py-3.5 text-sm font-bold text-white shadow-sm transition-[transform,background-color,box-shadow] duration-200 ease-out hover:-translate-y-0.5 hover:bg-blue-500 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 active:translate-y-0 sm:w-auto"
+          >
+            Discuss your project
+            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </Link>
         </div>
-      </section>
+      </Section>
+
+      {/* Related sectors */}
+      {others.length > 0 && (
+        <Section>
+          <h2 className="font-serif text-2xl leading-tight tracking-[-0.02em] break-words md:text-3xl">
+            Other sectors we research
+          </h2>
+          <ul className="mt-8 grid gap-x-10 sm:grid-cols-2 lg:grid-cols-3">
+            {others.map((other) => (
+              <li key={other.slug} className="border-t border-ind-line">
+                <Link
+                  href={`/industries/${other.slug}`}
+                  className="group flex items-center justify-between gap-4 rounded-md py-4 font-semibold transition-colors duration-200 hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+                >
+                  <span className="min-w-0">{other.name}</span>
+                  <ArrowRight
+                    className="h-4 w-4 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5"
+                    aria-hidden="true"
+                  />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </Section>
+      )}
     </article>
   );
 }

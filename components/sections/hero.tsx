@@ -29,19 +29,21 @@ export default function Hero() {
                     className="text-center space-y-6"
                 >
                     <span className="mx-auto inline-flex max-w-full flex-wrap justify-center rounded-full border border-blue-500/30 bg-blue-500/10 px-4 py-1.5 text-[11px] sm:text-xs font-semibold uppercase tracking-widest text-blue-400">
-                        Market Research • Data Analytics • Consulting
+                        Research. Insights. Impact.
                     </span>
 
-                    <h1 className="mt-4 text-4xl sm:text-5xl font-black leading-tight tracking-tight md:text-8xl bg-gradient-to-b from-white via-slate-100 to-slate-400 bg-clip-text text-transparent">
-                        Transform Data
+                    <h1 className="mt-4 text-4xl sm:text-5xl font-black leading-tight tracking-tight md:text-7xl bg-gradient-to-b from-white via-slate-100 to-slate-400 bg-clip-text text-transparent">
+                        Your Trusted Partner for
                         <br />
-                        Into Business Growth
+                        Market Research, Data Analytics
+                        <br />
+                        &amp; Research Execution
                     </h1>
 
                     <p className="mx-auto max-w-3xl text-lg md:text-xl text-slate-400 font-light leading-relaxed">
-                        Maction Consulting helps organizations make smarter decisions
-                        through high-fidelity market research, advanced data analytics,
-                        and business &amp; marketing consulting.
+                        We partner with global businesses, research agencies and academic
+                        institutions to deliver reliable research, actionable insights and
+                        end-to-end data solutions.
                     </p>
 
                     <div className="flex flex-col justify-center gap-4 pt-6 sm:flex-row">
@@ -78,7 +80,9 @@ export default function Hero() {
                     initial={{ opacity: 0, y: 40 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: 0.4, duration: 0.8 }}
-                    className="mt-16 sm:mt-20 md:mt-24 grid gap-6 sm:gap-8 text-center grid-cols-2 md:grid-cols-4 rounded-3xl border border-slate-800 bg-slate-900/40 p-6 sm:p-8 backdrop-blur-sm"
+                    // Unverifiable counts were removed, so this lays out however
+                    // many confirmed facts remain rather than assuming four.
+                    className="mt-16 sm:mt-20 md:mt-24 flex flex-wrap justify-center gap-x-16 gap-y-8 text-center rounded-3xl border border-slate-800 bg-slate-900/40 p-6 sm:p-8 backdrop-blur-sm"
                 >
                     {COMPANY_STATS.map((stat) => (
                         <div key={stat.label} className="space-y-1">

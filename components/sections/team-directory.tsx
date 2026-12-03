@@ -1,126 +1,242 @@
+"use client";
+
+import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Check, Clock, Maximize2 } from "lucide-react";
+import MotionReveal from "@/components/shared/motion-reveal";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { TEAM_MEMBERS, PENDING, type TeamMember } from "@/lib/team";
 
-type TeamMember = {
-  name: string;
-  role: string;
-  image: string;
-  portraitFit: "contain" | "cover";
-  profileTitle: string;
-  paragraphs: string[];
-};
+/**
+ * Team directory.
+ *
+ * The card deliberately carries only photo, name, designation and a short
+ * verbatim intro — the full biography, experience and expertise used to sit on
+ * the card and made the section a wall of text. Everything else is one
+ * interaction away: a quick-view dialog for a scan, or the dedicated
+ * /about/team/[slug] page for the whole profile.
+ */
 
-const TEAM_MEMBERS: TeamMember[] = [
-  {
-    name: "Mahendra Chaudhary",
-    role: "Founder and Managing Director",
-    image: "/team/mahendra-chaudhary.png",
-    portraitFit: "contain",
-    profileTitle: "Founder and Managing Director",
-    paragraphs: [
-      "Maction is the result of Mahendra’s conviction to achieve excellence in market research. He has a solid passion for market research and 28 years of experience working on a diverse set of research projects.",
-      "Before establishing Maction, he spent considerable time in both commercial and social and development sector research. He has advised world-class companies such as HUL, Reckitt Benckiser, PepsiCo, Coca-Cola, LG, HP, UNICEF and many more. He has handled projects in education, automobile, telecom, real estate, agriculture, insurance, banking, and rural and social development.",
-      "Down to earth and an expert in the field of market research, he has built healthy and long-lasting relationships with clients, which is why Maction enjoys an exceptionally high rate of repeat business from its distinguished clients.",
-      "Mahendra holds an MBA and is certified in Marketing Research from the University of Georgia. He enjoys spending time with his family, is an early riser and has interests in reading and yoga. He founded Maction in 2015 with a vision to provide holistic research services to clients across sectors.",
-    ],
-  },
-  {
-    name: "Sekar Murugesan",
-    role: "Executive Director",
-    image: "/team/sekar-murugesan.png",
-    portraitFit: "contain",
-    profileTitle: "Executive Director – Insights and Analytics",
-    paragraphs: [
-      "Sekar serves as Executive Director for Maction. He is a research and analytics professional with over 32 years of experience. His core competencies include quantitative data analytics, advanced statistical analysis, primary and secondary research, with substantial experience in qualitative research.",
-      "At Maction, he is responsible for end-to-end project execution and driving the strategic initiatives of the organization. He previously worked with various market research, analytics and consulting organizations across consumer research, business research, and the social and development sectors.",
-      "Sekar is highly skilled at interpreting research findings, generating insights and translating statistical results into actionable business plans that drive organizational growth.",
-      "He has extensive experience working with clients in India, Singapore, Malaysia, Canada, UAE and the USA, and has led and trained research and analytics teams.",
-      "Sekar holds a postgraduate degree in Statistics and an MBA in Marketing and Systems. He enjoys spending time with his family, listening to music and learning new things.",
-    ],
-  },
-  {
-    name: "Yash Chaudhary",
-    role: "Vice President – USA Office",
-    image: "/team/yash-chaudhary.png",
-    portraitFit: "contain",
-    profileTitle: "Vice President – USA Office",
-    paragraphs: [
-      "Yash is the Vice President of Maction’s USA office operations and the Branch Head. He is an executive management professional with extensive management experience. He is committed to maintaining complete project control while delivering exceptional results and exceeding client expectations.",
-      "He excels at client retention and transparent communication. Yash has developed and refined his management skills while working for the provincial government of the USA and with a major transportation company.",
-      "He believes strongly in developing staff personally and professionally and in helping teams succeed together.",
-      "Yash is also a self-taught programmer who enjoys data analytics projects. In his leisure time, he is an avid reader of non-fiction, with reading supporting and extending his professional skill set.",
-    ],
-  },
-  {
-    name: "Dhaval Bundela",
-    role: "Assistant Manager – Operations",
-    image: "/team/dhaval-bundela.jpeg",
-    portraitFit: "cover",
-    profileTitle: "Assistant Manager – Operations",
-    paragraphs: [
-      "Dhaval Bundela is a seasoned professional in field operations and quality assurance within the market research industry. With extensive experience managing large-scale fieldwork, Dhaval specializes in ensuring that data collection processes are executed smoothly, efficiently and with the highest level of accuracy.",
-      "His expertise includes supervising field teams, implementing strict quality control protocols, conducting on-ground validations and resolving operational challenges in real time. Dhaval is known for his hands-on approach, sharp attention to detail and commitment to maintaining data integrity across diverse project types and geographies.",
-      "Holding a Master’s degree in Commerce (M.Com), he combines a strong understanding of business processes with practical field experience. Dhaval plays a critical role in upholding research standards, optimizing field performance and delivering reliable insights to clients through disciplined, quality-driven execution.",
-    ],
-  },
-];
+function MemberDialog({
+  member,
+  open,
+  onOpenChange,
+}: {
+  member: TeamMember | null;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}) {
+  if (!member) return null;
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      {/* Wider than the default sm:max-w-sm and capped in height, so long
+          biographies scroll inside the dialog instead of overflowing on a
+          phone. Overrides only — the shared component is untouched. */}
+      <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-2xl">
+        <DialogHeader>
+          <div className="flex items-center gap-4 pr-8">
+            <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-full bg-slate-100">
+              <Image
+                src={member.image}
+                alt=""
+                fill
+                sizes="64px"
+                className={`${member.portraitFit === "cover" ? "object-cover" : "object-contain"} object-center`}
+              />
+            </div>
+            <div className="min-w-0">
+              <DialogTitle className="text-xl font-bold text-slate-900">
+                {member.name}
+              </DialogTitle>
+              <DialogDescription className="mt-1 text-sm font-semibold text-brand">
+                {member.profileTitle}
+              </DialogDescription>
+            </div>
+          </div>
+        </DialogHeader>
+
+        <div className="space-y-6">
+          <div className="flex flex-wrap items-baseline gap-x-2 border-t border-slate-100 pt-4 text-sm">
+            <span className="flex items-center gap-1.5 font-semibold text-slate-900">
+              <Clock className="h-4 w-4 text-brand" aria-hidden="true" />
+              Experience:
+            </span>
+            <span className={member.experience === PENDING ? "italic text-slate-500" : "text-slate-600"}>
+              {member.experience}
+            </span>
+          </div>
+
+          <div>
+            <h4 className="text-xs font-bold uppercase tracking-widest text-slate-500">
+              Areas of expertise
+            </h4>
+            <ul className="mt-3 grid gap-2 sm:grid-cols-2">
+              {member.expertise.map((area) => (
+                <li key={area} className="flex items-start gap-2 text-sm text-slate-700">
+                  <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brand" aria-hidden="true" />
+                  <span className="min-w-0">{area}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div>
+            <h4 className="text-xs font-bold uppercase tracking-widest text-slate-500">
+              Professional background
+            </h4>
+            <div className="mt-3 space-y-3 text-sm leading-6 text-slate-600">
+              {member.paragraphs.map((paragraph) => (
+                <p key={paragraph}>{paragraph}</p>
+              ))}
+            </div>
+          </div>
+
+          <Link
+            href={`/about/team/${member.slug}`}
+            className="group inline-flex items-center gap-1.5 rounded-sm border-t border-slate-100 pt-4 text-sm font-semibold text-brand transition-colors duration-200 hover:text-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
+          >
+            Open full profile page
+            <ArrowRight
+              className="h-4 w-4 transition-transform duration-200 ease-out group-hover:translate-x-1"
+              aria-hidden="true"
+            />
+          </Link>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}
 
 export default function TeamDirectory() {
+  const [active, setActive] = useState<TeamMember | null>(null);
+
   return (
-    <section id="team" className="scroll-mt-24 bg-slate-50 py-24">
+    <section id="team" className="scroll-mt-24 bg-slate-50 py-20 md:py-24">
       <div className="mx-auto max-w-7xl px-6">
         <div className="mx-auto max-w-3xl text-center">
           <p className="text-sm font-bold uppercase tracking-widest text-brand">Maction Team</p>
           <h2 className="mt-4 text-3xl font-black tracking-tight text-slate-900 md:text-5xl">
             Our team
           </h2>
-          <p className="mt-5 text-lg leading-relaxed text-gray-600">
+          <p className="mt-5 text-lg leading-relaxed text-slate-600">
             Meet the experienced researchers, consultants, analysts and operations professionals
             responsible for delivering Maction projects across global markets.
           </p>
         </div>
 
-        <div className="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {TEAM_MEMBERS.map((member) => (
-            <article
-              key={member.name}
-              className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm"
-            >
-              <div className="relative aspect-[4/3] overflow-hidden bg-gradient-to-br from-slate-100 via-white to-blue-50">
-                <Image
-                  src={member.image}
-                  alt={`${member.name}, ${member.role}`}
-                  fill
-                  sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                  className={`${member.portraitFit === "cover" ? "object-cover" : "object-contain"} object-center transition-transform duration-500 group-hover:scale-[1.02]`}
-                />
-              </div>
-              <div className="p-6">
-                <h3 className="text-xl font-bold leading-tight text-slate-950">{member.name}</h3>
-                <p className="mt-2 text-sm font-bold text-brand">{member.profileTitle}</p>
-                <div className="mt-5 space-y-4 border-t border-slate-100 pt-5 text-sm leading-6 text-slate-600">
-                  {member.paragraphs.map((paragraph) => (
-                    <p key={paragraph}>{paragraph}</p>
-                  ))}
-                </div>
-              </div>
-            </article>
-          ))}
-        </div>
+        <ul className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          {TEAM_MEMBERS.map((member, index) => (
+            <li key={member.slug} className="h-full">
+              <MotionReveal
+                y={16}
+                duration={0.45}
+                delay={Math.min(index * 0.06, 0.24)}
+                className="h-full"
+              >
+                <article className="hover-lift group flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition-[transform,box-shadow,border-color] duration-300 ease-out hover:-translate-y-1.5 hover:border-brand/30 hover:shadow-xl focus-within:-translate-y-1.5 focus-within:border-brand/30 focus-within:shadow-xl">
+                  {/* Every portrait uses the SAME 4:5 frame and object-contain,
+                      so no face is ever cropped and all four cards match. The
+                      source files are currently mismatched (three are 270x240
+                      landscape, one is 768x987 portrait), so the shorter ones
+                      letterbox against this background until replacements at a
+                      single 4:5 ratio are supplied — at which point `contain`
+                      fills the frame edge to edge with no bars. */}
+                  <div className="relative aspect-[4/5] overflow-hidden bg-slate-100">
+                    <Image
+                      src={member.image}
+                      alt={`${member.name}, ${member.role}`}
+                      fill
+                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                      className="object-contain object-center transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+                    />
+                    {/* Quiet scrim so the designation chip stays readable over
+                        any portrait. Decorative only. */}
+                    <div
+                      aria-hidden="true"
+                      className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-slate-950/55 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-within:opacity-100"
+                    />
+                  </div>
 
-        <div className="mt-12 rounded-2xl bg-slate-950 px-6 py-10 text-center text-white md:px-10">
-          <p className="text-sm font-bold uppercase tracking-widest text-blue-300">Get in touch</p>
-          <h3 className="mt-3 text-2xl font-black md:text-3xl">Learn how our team can support your project</h3>
-          <Link
-            href="/contact-us"
-            className="mt-6 inline-flex items-center gap-2 rounded-full bg-brand px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-blue-700"
-          >
-            Find out more
-            <ArrowRight className="h-4 w-4" aria-hidden="true" />
-          </Link>
-        </div>
+                  <div className="flex flex-1 flex-col p-5">
+                    <h3 className="text-lg font-bold leading-snug text-slate-900">
+                      <Link
+                        href={`/about/team/${member.slug}`}
+                        className="rounded-sm transition-colors duration-200 hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
+                      >
+                        {member.name}
+                      </Link>
+                    </h3>
+                    <p className="mt-1.5 text-sm font-semibold text-brand">{member.profileTitle}</p>
+
+                    {/* Short intro only — the rest lives behind the controls below. */}
+                    <p className="mt-3 flex-1 text-sm leading-relaxed text-slate-600">
+                      {member.intro}
+                    </p>
+
+                    <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-slate-100 pt-4">
+                      <button
+                        type="button"
+                        onClick={() => setActive(member)}
+                        className="inline-flex items-center gap-1.5 rounded-sm text-sm font-semibold text-brand transition-colors duration-200 hover:text-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
+                      >
+                        <Maximize2 className="h-3.5 w-3.5" aria-hidden="true" />
+                        Quick view
+                        <span className="sr-only"> of {member.name}</span>
+                      </button>
+                      <Link
+                        href={`/about/team/${member.slug}`}
+                        className="group/link inline-flex items-center gap-1.5 rounded-sm text-sm font-medium text-slate-500 transition-colors duration-200 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
+                      >
+                        Full profile
+                        <span className="sr-only"> for {member.name}</span>
+                        <ArrowRight
+                          className="h-3.5 w-3.5 transition-transform duration-200 ease-out group-hover/link:translate-x-1"
+                          aria-hidden="true"
+                        />
+                      </Link>
+                    </div>
+                  </div>
+                </article>
+              </MotionReveal>
+            </li>
+          ))}
+        </ul>
+
+        <MotionReveal y={18}>
+          <div className="mt-12 rounded-2xl bg-gradient-to-br from-slate-950 via-slate-900 to-blue-950 px-6 py-10 text-center text-white md:px-10">
+            <p className="text-sm font-bold uppercase tracking-widest text-blue-400">
+              Get in touch
+            </p>
+            <h3 className="mt-3 text-2xl font-black md:text-3xl">
+              Learn how our team can support your project
+            </h3>
+            <Link
+              href="/contact-us"
+              className="hover-lift group mt-7 inline-flex items-center gap-2 rounded-full bg-brand px-6 py-3.5 text-sm font-semibold text-white shadow-sm transition-[transform,background-color,box-shadow] duration-200 ease-out hover:-translate-y-0.5 hover:bg-blue-500 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 active:translate-y-0"
+            >
+              Find out more
+              <ArrowRight
+                className="h-4 w-4 transition-transform duration-200 ease-out group-hover:translate-x-1"
+                aria-hidden="true"
+              />
+            </Link>
+          </div>
+        </MotionReveal>
       </div>
+
+      <MemberDialog
+        member={active}
+        open={active !== null}
+        onOpenChange={(open) => !open && setActive(null)}
+      />
     </section>
   );
 }

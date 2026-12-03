@@ -21,7 +21,7 @@ const companyLinks = [
   { href: "/about#team", label: "Maction Team" },
   { href: "/about#mission-vision", label: "Mission, Vision and Values" },
   { href: "/contact-us", label: "Work With Us" },
-  { href: "/services/market-research", label: "Market Research FAQs" },
+  { href: "/#faqs", label: "FAQs" },
   { href: "/about#locations", label: "Locations" },
   { href: "/about#why-choose-us", label: "Why Choose Us" },
 ] as const;

@@ -108,16 +108,18 @@ export default function Footer() {
                             </p>
                         </div>
 
-                        {/* Accreditations & Memberships */}
+                        {/* Accreditations. Membership/validity wording intentionally
+                            omitted — currency of each credential is unconfirmed.
+                            See ACCREDITATIONS in lib/site.ts. */}
                         <div className="mt-10">
                             <p className="mb-4 text-xs font-bold uppercase tracking-widest text-slate-400">
-                                Accreditations &amp; Memberships
+                                Accreditations
                             </p>
 
                             <div className="flex flex-wrap items-center gap-x-6 gap-y-4">
                                 <Image
                                     src="/iso.png"
-                                    alt="ISO Certification"
+                                    alt="ISO 20252:2019"
                                     width={80}
                                     height={80}
                                     className="h-12 w-auto object-contain"
@@ -132,35 +134,13 @@ export default function Footer() {
                                     unoptimized
                                 />
                                 <Image
-                                    src="/insig.png"
-                                    alt="Insights Association"
-                                    width={120}
-                                    height={60}
-                                    className="h-10 w-auto object-contain"
-                                    unoptimized
-                                />
-                                <Image
                                     src="/msri.png"
-                                    alt="MRSI"
+                                    alt="Market Research Society of India"
                                     width={120}
                                     height={60}
                                     className="h-10 w-auto object-contain"
                                     unoptimized
                                 />
-                            </div>
-
-                            <div className="mt-8 flex items-start gap-4">
-                                <Image
-                                    src="/qr.png"
-                                    alt="D&B credentials QR code"
-                                    width={140}
-                                    height={140}
-                                    className="h-28 w-28 rounded-lg border border-slate-200 object-contain"
-                                    unoptimized
-                                />
-                                <p className="max-w-[10rem] text-sm leading-relaxed text-slate-500">
-                                    Scan to see our D&amp;B credentials
-                                </p>
                             </div>
                         </div>
                     </div>

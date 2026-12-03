@@ -15,9 +15,9 @@ import {
 import { toast } from "sonner";
 import { CircleHelp, Contact, MapPin, ShieldCheck } from "lucide-react";
 import { useAnalytics } from "@/hooks/use-analytics";
-import { contactSchema, type ContactFormData } from "@/lib/validation/contact";
+import { contactSchema, INQUIRY_OPTIONS, type ContactFormData } from "@/lib/validation/contact";
 import MotionReveal from "@/components/shared/motion-reveal";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 type FormData = ContactFormData;
 
@@ -37,17 +37,17 @@ const FIELDS: Field[] = [
   { name: "company", label: "Company", placeholder: "Your company name" },
 ];
 
-const INQUIRY_OPTIONS = [
-  "General Information Request",
-  "Partner Relations",
-  "Careers",
-  "I need help",
-] as const;
-
 export default function ContactForm() {
   const router = useRouter();
   const { trackFormSubmit } = useAnalytics();
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const errorRef = useRef<HTMLDivElement>(null);
+
+  // Move focus to the failure message so keyboard and screen-reader users are
+  // not left at the submit button wondering what happened.
+  useEffect(() => {
+    if (submitError) errorRef.current?.focus();
+  }, [submitError]);
   const {
     register,
     control,
@@ -56,6 +56,10 @@ export default function ContactForm() {
     formState: { errors, isSubmitting },
   } = useForm<FormData>({
     resolver: zodResolver(contactSchema),
+    // Surface problems as the user leaves each field rather than only on
+    // submit, then re-validate on change so errors clear as they are fixed.
+    mode: "onBlur",
+    reValidateMode: "onChange",
   });
 
   const onSubmit = async (data: FormData) => {
@@ -142,7 +146,7 @@ export default function ContactForm() {
 
           <div className="space-y-1">
             <label htmlFor="inquiry" className="block text-sm font-medium text-slate-900">
-              What is your inquiry about?
+              What is your enquiry about? (required)
             </label>
             <Controller
               name="inquiry"
@@ -201,10 +205,18 @@ export default function ContactForm() {
           <Button type="submit" variant="brand" size="lg" className="w-full" disabled={isSubmitting}>
             {isSubmitting ? "Submitting..." : "Submit"}
           </Button>
+          {/* Submission failure. assertive + tabIndex so screen readers announce
+              it immediately and the message can be focused after a failed send. */}
           {submitError && (
-            <p role="alert" aria-live="polite" className="text-center text-sm font-medium text-red-600">
+            <div
+              role="alert"
+              aria-live="assertive"
+              tabIndex={-1}
+              ref={errorRef}
+              className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-center text-sm font-medium text-red-700"
+            >
               {submitError}
-            </p>
+            </div>
           )}
 
           <p className="flex items-center justify-center gap-1.5 text-center text-xs text-slate-500">

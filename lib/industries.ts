@@ -18,6 +18,7 @@ import {
   Megaphone,
   type LucideIcon,
 } from "lucide-react";
+import { INDUSTRY_CONTENT } from "./industries-content";
 
 export interface Industry {
   slug: string;
@@ -42,6 +43,21 @@ export interface Industry {
   editorialSectionLead?: string;
   editorialTensionHeading?: string;
   editorialOpportunityHeading?: string;
+
+  /**
+   * SEO heading for the page. Pairs the sector with the service so the H1
+   * supports the title tag; the editorial slogan stays as the display line
+   * beneath it.
+   */
+  h1?: string;
+  /** Intro for the execution section — how work actually gets delivered. */
+  executionLead?: string;
+  /** Fieldwork, data collection, data processing and analytics, per sector. */
+  executionSteps?: { title: string; body: string }[];
+  /** How Maction supports each client type within this sector. */
+  clientSupport?: { audience: string; detail: string }[];
+  /** A second, distinct heading so "What we investigate" stops reusing the first. */
+  servicesHeading?: string;
 }
 
 // Single source of truth for sector content — shared by the interactive
@@ -538,35 +554,60 @@ const EDITORIAL_CONTENT: Record<string, Partial<Industry>> = {
   },
 };
 
+/**
+ * Merge order: base entry → editorial overlay → deep sector content.
+ * INDUSTRY_CONTENT wins last so it can fill gaps in either of the first two
+ * (notably FMCG, whose editorial fields were missing and left an empty H1).
+ */
 export const INDUSTRIES_BY_SLUG: Record<string, Industry> = Object.fromEntries(
-  INDUSTRIES.map((i) => [i.slug, { ...i, ...EDITORIAL_CONTENT[i.slug] }]),
+  INDUSTRIES.map((i) => [
+    i.slug,
+    { ...i, ...EDITORIAL_CONTENT[i.slug], ...INDUSTRY_CONTENT[i.slug] },
+  ]),
 );
 
 export function getIndustryBySlug(slug: string): Industry | undefined {
   return INDUSTRIES_BY_SLUG[slug];
 }
 
-/** Sector-tailored FAQs for industry detail pages. */
-export function getIndustryFaqs(name: string) {
-  return [
-    {
-      question: `Do you have experience in ${name}?`,
-      answer: `Yes. We run dedicated ${name} research and analytics programs, combining sector specialists with our core methodology so insights reflect the realities of your market.`,
-    },
-    {
-      question: "Can you run research across multiple regions?",
-      answer:
-        "Absolutely. We manage multi-country fieldwork across 25+ markets with consistent quality controls and locally-aware moderation, then consolidate results into one comparable view.",
-    },
-    {
-      question: "Do you combine qualitative and quantitative methods?",
-      answer:
-        "We do. Most engagements blend quantitative panels for scale with qualitative depth (interviews, focus groups) so you get both the 'what' and the 'why'.",
-    },
-    {
-      question: "How quickly can we get results?",
-      answer:
-        "Timelines depend on scope, but we commit to milestones upfront and most clients see first findings within days of fieldwork starting.",
-    },
-  ];
-}
+/**
+ * Groupings for the /industries index, so 17 sectors can be scanned by theme
+ * rather than read as one undifferentiated grid.
+ *
+ * This is navigation taxonomy only — it makes no claim about the sectors
+ * themselves. Every slug below must exist in INDUSTRIES; the index page asserts
+ * that at render time so a renamed slug cannot silently vanish from the page.
+ */
+export const INDUSTRY_GROUPS: { label: string; slugs: string[] }[] = [
+  {
+    label: "Consumer & Retail",
+    slugs: ["fmcg", "retail-ecommerce", "media-advertising"],
+  },
+  {
+    label: "Health & Life Sciences",
+    slugs: ["healthcare-pharmaceuticals"],
+  },
+  {
+    label: "Technology & Communications",
+    slugs: ["information-technology", "telecommunications"],
+  },
+  {
+    label: "Financial & Professional Services",
+    slugs: ["financial-services-banking", "professional-business-services"],
+  },
+  {
+    label: "Industrial, Energy & Mobility",
+    slugs: [
+      "industrials-manufacturing",
+      "chemicals",
+      "engineering",
+      "construction-infrastructure",
+      "oil-gas",
+      "automotive",
+    ],
+  },
+  {
+    label: "Public, Social & Education",
+    slugs: ["education", "social-rural-research", "agriculture"],
+  },
+];
