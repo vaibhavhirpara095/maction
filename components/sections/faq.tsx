@@ -5,6 +5,7 @@ import {
   AccordionContent,
 } from "@/components/ui/accordion";
 import SectionHeading from "@/components/ui/section-heading";
+import JsonLdScript from "@/components/seo/json-ld-script";
 
 export interface FaqItem {
   question: string;
@@ -65,7 +66,7 @@ export default function Faq({
           ))}
         </Accordion>
       </div>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <JsonLdScript data={jsonLd} />
     </section>
   );
 }

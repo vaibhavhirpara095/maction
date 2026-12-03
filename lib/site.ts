@@ -8,8 +8,8 @@
  * Only verifiable facts belong here.
  *
  * "Projects Completed", "Countries Served" and "Enterprise Clients" counts were
- * removed because no source could be produced for them. "Since 2015" is
- * corroborated by the founder biography in lib/team.ts. Do not add a figure
+ * removed because no source could be produced for them. "Since 2015" was
+ * corroborated by the founder biography (formerly lib/team.ts; see git history). Do not add a figure
  * back without a source.
  */
 export const COMPANY_STATS = [

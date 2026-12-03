@@ -1,18 +1,19 @@
 import { getCaseStudies } from "@/lib/sanity/client";
+import { isMockMode } from "@/lib/env";
+import { pageMetadata } from "@/lib/seo";
 import CaseStudiesList from "@/components/sections/case-studies-list";
 import SectionHeading from "@/components/ui/section-heading";
 import type { Metadata } from "next";
 
-export const metadata: Metadata = {
-  title: "Case Studies & Success Stories",
-  description: "Read about our client success stories, representing how Maction Consulting partners with companies to guide data operations and generate growth.",
-  alternates: { canonical: "/case-studies" },
-  openGraph: {
-    title: "Case Studies & Success Stories | Maction Consulting",
-    description: "See how research, analytics, and consulting help teams make better decisions.",
-    url: "/case-studies",
-  },
-};
+export const metadata: Metadata = pageMetadata({
+  title: "Market Research Case Studies",
+  description:
+    "Case studies showing how Maction Consulting applies market research, data analytics and consulting to real business decisions.",
+  path: "/case-studies",
+  socialTitle: "Case Studies | Maction Consulting",
+  // Until Sanity is connected the listing shows fictional placeholder clients.
+  noIndex: isMockMode,
+});
 
 export default async function CaseStudiesPage() {
   const caseStudies = await getCaseStudies();

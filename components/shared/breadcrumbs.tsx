@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { SITE_URL } from "@/lib/env";
+import JsonLdScript from "@/components/seo/json-ld-script";
 
 interface BreadcrumbItem {
   label: string;
@@ -50,7 +51,7 @@ export default function Breadcrumbs({ items }: { items: BreadcrumbItem[] }) {
           ))}
         </ol>
       </nav>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <JsonLdScript data={jsonLd} />
     </>
   );
 }

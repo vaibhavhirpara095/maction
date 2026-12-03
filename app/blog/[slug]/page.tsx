@@ -12,6 +12,8 @@ import { Card, CardContent } from "@/components/ui/card";
 import { extractHeadings, readingTimeMinutes } from "@/lib/portable-text-utils";
 import type { Metadata } from "next";
 import Breadcrumbs from "@/components/shared/breadcrumbs";
+import { pageMetadata, SITE_NAME } from "@/lib/seo";
+import { isMockMode } from "@/lib/env";
 
 const FALLBACK_IMAGE =
   "https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=1200&q=80";
@@ -32,22 +34,23 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     ? urlFor(post.seo.ogImage).url()
     : post.mainImage
       ? urlFor(post.mainImage).url()
-      : "/logo.png";
+      : undefined;
+
+  const meta = pageMetadata({
+    title: post.seo?.metaTitle ?? post.title,
+    description: post.seo?.metaDescription ?? post.excerpt,
+    path: `/blog/${slug}`,
+    type: "article",
+    image: ogImage,
+    publishedTime: post.publishedAt,
+    // Mock-mode posts are local placeholders, not published content.
+    noIndex: post.seo?.noIndex || isMockMode,
+  });
 
   return {
-    title: `${post.seo?.metaTitle ?? post.title} | Blog`,
-    description: post.seo?.metaDescription ?? post.excerpt,
+    ...meta,
     keywords: post.tags,
-    alternates: { canonical: `/blog/${slug}` },
-    robots: post.seo?.noIndex ? { index: false, follow: false } : undefined,
-    openGraph: {
-      type: "article",
-      title: post.seo?.metaTitle ?? post.title,
-      description: post.seo?.metaDescription ?? post.excerpt,
-      publishedTime: post.publishedAt,
-      authors: ["Maction Consulting"],
-      images: [{ url: ogImage }],
-    },
+    authors: [{ name: SITE_NAME }],
   };
 }
 
@@ -81,22 +84,21 @@ export default async function BlogPostPage({ params }: Props) {
         description={post.excerpt}
         slug={post.slug}
         publishedAt={post.publishedAt}
-        authorName="Maction Consulting"
         imageUrl={mainImageUrl}
         section="blog"
-        breadcrumbLabel="Blog"
+        keywords={post.tags}
       />
 
       <div className="mx-auto max-w-7xl px-6">
         <Breadcrumbs items={[{ label: "Blog", href: "/blog" }, { label: post.title }]} />
         {/* Breadcrumb / back */}
         <div className="mb-10">
-          <Link href="/blog" className="group inline-flex">
-            <Button variant="ghost" size="sm" className="gap-2 text-slate-500 hover:text-slate-900">
+          <Button asChild variant="ghost" size="sm" className="group gap-2 text-slate-500 hover:text-slate-900">
+            <Link href="/blog">
               <ArrowLeft className="h-4 w-4 transition-transform group-hover:-translate-x-1" />
               Back to Blog
-            </Button>
-          </Link>
+            </Link>
+          </Button>
         </div>
 
         {/* Header */}

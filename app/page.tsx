@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import Hero from "@/components/sections/hero";
 import TrustedBy from "@/components/sections/trusted-by";
 import GlobalPresence from "@/components/sections/global-presence";
@@ -10,12 +11,13 @@ import Faq from "@/components/sections/faq";
 import ContactForm from "@/components/forms/contact-form";
 import { COMPANY_FAQS } from "@/lib/site";
 
-export const metadata: Metadata = {
-  title: "Market Research, Data Analytics & Consulting",
+export const metadata: Metadata = pageMetadata({
+  title: "Market Research, Data Analytics & Consulting | Maction Consulting",
+  absoluteTitle: true,
   description:
-    "Maction Consulting helps global organizations make confident decisions through market research, data analytics, and business consulting.",
-  alternates: { canonical: "/" },
-};
+    "Market research and data analytics company providing research design, fieldwork, survey programming, data processing, analytics and business consulting for corporates, agencies and academia.",
+  path: "/",
+});
 
 export default function Home() {
   return (

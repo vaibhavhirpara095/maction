@@ -1,20 +1,15 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { SERVICES } from "@/lib/services";
 
-export const metadata: Metadata = {
-  title: "Our Services",
+export const metadata: Metadata = pageMetadata({
+  title: "Research, Analytics & Consulting Services",
   description:
-    "Market research, data analytics, and business & marketing consulting services for global enterprises.",
-  alternates: { canonical: "/services" },
-  openGraph: {
-    title: "Market Research & Analytics Services | Maction Consulting",
-    description:
-      "Explore research, analytics, consulting, and research support services for global enterprises.",
-    url: "/services",
-  },
-};
+    "Explore Maction's services: market research, data analytics, business and marketing consulting, and research support — survey programming, fieldwork, data processing and tabulation.",
+  path: "/services",
+});
 
 export default function ServicesPage() {
   return (

@@ -1,4 +1,5 @@
-import { SITE_URL } from "@/lib/env";
+import { ORGANIZATION_ID } from "@/lib/seo";
+import JsonLdScript from "@/components/seo/json-ld-script";
 
 interface ServiceJsonLdProps {
   name: string;
@@ -16,16 +17,14 @@ export default function ServiceJsonLd({
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Service",
+    "@id": `${url}#service`,
     name,
     description,
     serviceType,
-    provider: {
-      "@type": "Organization",
-      name: "Maction Consulting",
-      url: SITE_URL,
-    },
+    // Links to the Organization node emitted by the root layout.
+    provider: { "@id": ORGANIZATION_ID },
     url,
   };
 
-  return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />;
+  return <JsonLdScript data={jsonLd} />;
 }

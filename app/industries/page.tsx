@@ -1,15 +1,16 @@
 import IndustriesGrid from "@/components/sections/industries-grid";
+import { pageMetadata } from "@/lib/seo";
 import MotionReveal from "@/components/shared/motion-reveal";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import type { Metadata } from "next";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Industry Market Research & Analytics",
   description:
     "Industry market research, fieldwork, data collection and analytics across 17 sectors — supporting corporate clients, international research agencies and academic institutions.",
-  alternates: { canonical: "/industries" },
-};
+  path: "/industries",
+});
 
 export default function IndustriesPage() {
   return (

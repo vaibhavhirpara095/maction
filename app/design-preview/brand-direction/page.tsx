@@ -1,10 +1,8 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import Link from "next/link";
-import { ArrowRight, BarChart3, Briefcase, Check, ClipboardList, Search } from "lucide-react";
+import { ArrowRight, BarChart3, Briefcase, ClipboardList, Search } from "lucide-react";
 import { ACCREDITATIONS, COMPANY_STATS } from "@/lib/site";
 import { SERVICES } from "@/lib/services";
-import { TEAM_MEMBERS, PENDING } from "@/lib/team";
 import { INQUIRY_OPTIONS } from "@/lib/validation/contact";
 
 export const metadata: Metadata = {
@@ -34,8 +32,6 @@ function Swatch({ name, value, className }: { name: string; value: string; class
 }
 
 export default function BrandDirectionPreviewPage() {
-  const member = TEAM_MEMBERS[0];
-
   return (
     <div className="bg-white text-navy">
       <div className="border-b border-line bg-navy px-6 py-3 text-center text-xs font-bold uppercase tracking-[0.16em] text-white">
@@ -142,49 +138,6 @@ export default function BrandDirectionPreviewPage() {
                 </article>
               );
             })}
-          </div>
-        </div>
-      </section>
-
-      {/* 4 — Team card */}
-      <section className="border-b border-line px-6 py-14 md:px-12">
-        <div className="mx-auto max-w-6xl">
-          <p className="text-xs font-bold uppercase tracking-[0.18em] text-brand-orange">04 · Team card</p>
-          <h2 className="mt-4 text-3xl font-bold tracking-tight">Name links to the full profile</h2>
-          <div className="mt-8 max-w-sm overflow-hidden rounded-xl border border-line bg-white">
-            <div className="relative aspect-[4/3] bg-navy-tint">
-              <Image
-                src={member.image}
-                alt={`${member.name}, ${member.role}`}
-                fill
-                sizes="384px"
-                className="object-contain object-center"
-              />
-            </div>
-            <div className="p-6">
-              <h3 className="text-lg font-semibold text-navy">
-                <Link href={`/about/team/${member.slug}`} className="hover:text-brand-orange">
-                  {member.name}
-                </Link>
-              </h3>
-              <p className="mt-1.5 text-sm font-semibold text-brand-orange">{member.profileTitle}</p>
-              <dl className="mt-4 border-t border-line pt-4 text-sm">
-                <div className="flex gap-2">
-                  <dt className="font-semibold text-navy">Experience:</dt>
-                  <dd className={member.experience === PENDING ? "italic text-slate-500" : "text-slate-600"}>
-                    {member.experience}
-                  </dd>
-                </div>
-              </dl>
-              <ul className="mt-3 space-y-1.5 text-sm text-slate-600">
-                {member.expertise.slice(0, 3).map((area) => (
-                  <li key={area} className="flex items-start gap-2">
-                    <Check className="mt-1 h-3.5 w-3.5 shrink-0 text-brand-orange" aria-hidden="true" />
-                    <span>{area}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
           </div>
         </div>
       </section>

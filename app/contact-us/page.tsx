@@ -1,17 +1,15 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import ContactForm from "@/components/forms/contact-form";
 
-export const metadata: Metadata = {
-  title: "Contact Us",
-  description: "Get in touch with Maction Consulting to discuss your research, analytics, or consulting needs.",
-  alternates: { canonical: "/contact-us" },
-  openGraph: {
-    title: "Contact Maction Consulting",
-    description: "Discuss your market research, analytics, or consulting requirements with our team.",
-    url: "/contact-us",
-  },
-};
+export const metadata: Metadata = pageMetadata({
+  title: "Contact Us — Request a Research Proposal",
+  description:
+    "Contact Maction Consulting to request a market research proposal, discuss an academic study or research partnership, or ask a general question. Offices in India and the USA.",
+  path: "/contact-us",
+  socialTitle: "Contact Maction Consulting",
+});
 
 export default function ContactPage() {
-    return <ContactForm />;
+    return <ContactForm headingLevel="h1" />;
 }

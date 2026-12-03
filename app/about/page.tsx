@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import Image from "next/image";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
@@ -70,12 +71,13 @@ const WHO_WE_HELP = [
   },
 ];
 
-export const metadata: Metadata = {
-  title: "About Us",
+export const metadata: Metadata = pageMetadata({
+  title: "About Our Market Research Firm",
   description:
-    "Learn about Maction Consulting — a global market research, data analytics, and business consulting firm helping enterprises turn data into growth.",
-  alternates: { canonical: "/about" },
-};
+    "Maction Consulting has delivered market research, data analytics and research execution since 2015 from its Ahmedabad headquarters. Meet the team and see how we work.",
+  path: "/about",
+  socialTitle: "About Maction Consulting",
+});
 
 // NOTE: Copy below is structured placeholder built from facts already in the
 // codebase (stats, offices, accreditations). Replace prose with final approved

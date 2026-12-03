@@ -1,6 +1,5 @@
 "use client";
 
-import { motion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
@@ -22,12 +21,11 @@ export default function Hero() {
 
             <div className="relative mx-auto max-w-7xl px-6 z-10">
 
-                <motion.div
-                    initial={{ opacity: 0, y: 30 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.8 }}
-                    className="text-center space-y-6"
-                >
+                {/* Entrance animation is pure CSS (tw-animate-css) rather than
+                    framer-motion: framer server-renders opacity:0 and waits for
+                    hydration, which held back the h1 — this page's Largest
+                    Contentful Paint. CSS starts on first paint; same fade/slide. */}
+                <div className="text-center space-y-6 animate-in fade-in slide-in-from-bottom-8 duration-800 fill-mode-both">
                     <span className="mx-auto inline-flex max-w-full flex-wrap justify-center rounded-full border border-blue-500/30 bg-blue-500/10 px-4 py-1.5 text-[11px] sm:text-xs font-semibold uppercase tracking-widest text-blue-400">
                         Research. Insights. Impact.
                     </span>
@@ -73,28 +71,27 @@ export default function Hero() {
                             </Link>
                         </Button>
                     </div>
-                </motion.div>
+                </div>
 
                 {/* Stats */}
-                <motion.div
-                    initial={{ opacity: 0, y: 40 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.4, duration: 0.8 }}
-                    // Unverifiable counts were removed, so this lays out however
-                    // many confirmed facts remain rather than assuming four.
-                    className="mt-16 sm:mt-20 md:mt-24 flex flex-wrap justify-center gap-x-16 gap-y-8 text-center rounded-3xl border border-slate-800 bg-slate-900/40 p-6 sm:p-8 backdrop-blur-sm"
+                {/* Unverifiable counts were removed, so this lays out however
+                    many confirmed facts remain rather than assuming four. */}
+                <div
+                    className="animate-in fade-in slide-in-from-bottom-10 duration-800 delay-400 fill-mode-both mt-16 sm:mt-20 md:mt-24 flex flex-wrap justify-center gap-x-16 gap-y-8 text-center rounded-3xl border border-slate-800 bg-slate-900/40 p-6 sm:p-8 backdrop-blur-sm"
                 >
                     {COMPANY_STATS.map((stat) => (
                         <div key={stat.label} className="space-y-1">
-                            <h3 className="text-4xl font-extrabold text-blue-500 md:text-5xl">
+                            {/* A stat, not a section title: <p> keeps the heading
+                                outline clean (h1 → h2) with identical styling. */}
+                            <p className="text-4xl font-extrabold text-blue-500 md:text-5xl">
                                 {stat.value}
-                            </h3>
+                            </p>
                             <p className="text-sm font-semibold uppercase tracking-widest text-slate-500">
                                 {stat.label}
                             </p>
                         </div>
                     ))}
-                </motion.div>
+                </div>
 
             </div>
         </section>

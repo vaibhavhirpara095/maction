@@ -24,6 +24,8 @@ import type { CaseStudy } from "@/lib/sanity/client";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import Breadcrumbs from "@/components/shared/breadcrumbs";
+import { pageMetadata } from "@/lib/seo";
+import { isMockMode } from "@/lib/env";
 
 const FALLBACK_IMAGE =
   "https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=1200&q=80";
@@ -43,21 +45,21 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     ? urlFor(cs.seo.ogImage).url()
     : cs.mainImage
       ? urlFor(cs.mainImage).url()
-      : "/logo.png";
+      : undefined;
 
-  return {
-    title: `${cs.seo?.metaTitle ?? cs.title} | Case Study`,
+  const meta = pageMetadata({
+    title: cs.seo?.metaTitle ?? cs.title,
     description: cs.seo?.metaDescription ?? cs.excerpt,
-    keywords: cs.tags,
-    alternates: { canonical: `/case-studies/${slug}` },
-    robots: cs.seo?.noIndex ? { index: false, follow: false } : undefined,
-    openGraph: {
-      type: "article",
-      title: cs.seo?.metaTitle ?? cs.title,
-      description: cs.seo?.metaDescription ?? cs.excerpt,
-      images: [{ url: ogImage }],
-    },
-  };
+    path: `/case-studies/${slug}`,
+    type: "article",
+    image: ogImage,
+    publishedTime: cs.publishedAt,
+    // Mock-mode case studies are local placeholders (fictional clients and
+    // figures) and must never be indexed as real work.
+    noIndex: cs.seo?.noIndex || isMockMode,
+  });
+
+  return { ...meta, keywords: cs.tags };
 }
 
 export async function generateStaticParams() {
@@ -151,20 +153,19 @@ export default async function CaseStudyPage({ params }: Props) {
         description={cs.excerpt}
         slug={slug}
         publishedAt={cs.publishedAt}
-        authorName="Maction Consulting"
         imageUrl={mainImageUrl}
         section="case-studies"
-        breadcrumbLabel="Case Studies"
+        keywords={cs.tags}
       />
 
       <div className="mx-auto max-w-6xl px-6">
         <div className="mb-8">
-          <Link href="/case-studies">
-            <Button variant="ghost" size="sm" className="gap-2 text-slate-500 hover:text-slate-900">
+          <Button asChild variant="ghost" size="sm" className="group gap-2 text-slate-500 hover:text-slate-900">
+            <Link href="/case-studies">
               <ArrowLeft className="h-4 w-4" />
               Back to Case Studies
-            </Button>
-          </Link>
+            </Link>
+          </Button>
         </div>
 
         {/* Hero */}

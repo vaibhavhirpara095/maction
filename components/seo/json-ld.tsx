@@ -1,92 +1,86 @@
-import Script from "next/script";
 import { SITE_URL } from "@/lib/env";
+import { ORGANIZATION_ID, SITE_NAME, WEBSITE_ID } from "@/lib/seo";
+import { OFFICES } from "@/lib/site";
+import JsonLdScript from "@/components/seo/json-ld-script";
 
+/**
+ * Site-wide Organization + WebSite graph, rendered once from the root layout.
+ *
+ * SOURCING RULE: every value here is already shown on the site (footer
+ * address and phone numbers, contact email, "since 2015"). Deliberately
+ * omitted until confirmed: social profile URLs (sameAs), opening hours, and
+ * map coordinates — none are published anywhere on the site.
+ */
 export default function JsonLd() {
-  const orgSchema = {
+  const india = OFFICES[0];
+  const usa = OFFICES[1];
+
+  const graph = {
     "@context": "https://schema.org",
-    "@type": "Organization",
-    "name": "Maction Consulting",
-    "alternateName": "Maction",
-    "url": SITE_URL,
-    "logo": `${SITE_URL}/logo.png`,
-    "sameAs": [
-      "https://www.linkedin.com/company/maction-consulting",
-      "https://twitter.com/maction_consult"
+    "@graph": [
+      {
+        "@type": "ProfessionalService",
+        "@id": ORGANIZATION_ID,
+        name: SITE_NAME,
+        alternateName: "Maction",
+        url: SITE_URL,
+        logo: {
+          "@type": "ImageObject",
+          url: `${SITE_URL}/logo.png`,
+          width: 2172,
+          height: 724,
+        },
+        image: `${SITE_URL}/logo.png`,
+        description:
+          "Market research, data analytics, business and marketing consulting, and research support services for corporate clients, research agencies and academic institutions.",
+        foundingDate: "2015",
+        email: "info@maction.com",
+        telephone: india.phone,
+        address: {
+          "@type": "PostalAddress",
+          streetAddress: "A/1/D, Chinubhai Tower, Near HK College, Ashram Road",
+          addressLocality: "Ahmedabad",
+          addressRegion: "Gujarat",
+          postalCode: "380009",
+          addressCountry: "IN",
+        },
+        contactPoint: [
+          {
+            "@type": "ContactPoint",
+            contactType: "sales",
+            telephone: india.phone,
+            email: "info@maction.com",
+            areaServed: "IN",
+            availableLanguage: ["en"],
+          },
+          {
+            "@type": "ContactPoint",
+            contactType: "sales",
+            telephone: usa.phone,
+            areaServed: "US",
+            availableLanguage: ["en"],
+          },
+        ],
+        knowsAbout: [
+          "Market research",
+          "Data analytics",
+          "Business consulting",
+          "Marketing consulting",
+          "Survey programming",
+          "Fieldwork and data collection",
+          "Data processing and tabulation",
+        ],
+      },
+      {
+        "@type": "WebSite",
+        "@id": WEBSITE_ID,
+        name: SITE_NAME,
+        url: SITE_URL,
+        inLanguage: "en",
+        publisher: { "@id": ORGANIZATION_ID },
+      },
     ],
-    "contactPoint": {
-      "@type": "ContactPoint",
-      "telephone": "+91-756-729-6146",
-      "contactType": "customer service",
-      "email": "info@maction.com",
-      "areaServed": "Worldwide",
-      "availableLanguage": ["en"]
-    }
   };
 
-  const businessSchema = {
-    "@context": "https://schema.org",
-    "@type": "LocalBusiness",
-    "name": "Maction Consulting",
-    "image": `${SITE_URL}/logo.png`,
-    "@id": `${SITE_URL}/#localbusiness`,
-    "url": SITE_URL,
-    "telephone": "+91-756-729-6146",
-    "address": {
-      "@type": "PostalAddress",
-      "streetAddress": "A/1/D, Chinubhai Tower, Near HK College, Ashram Road",
-      "addressLocality": "Ahmedabad",
-      "addressRegion": "Gujarat",
-      "postalCode": "380009",
-      "addressCountry": "IN"
-    },
-    "geo": {
-      "@type": "GeoCoordinates",
-      "latitude": 23.0225,
-      "longitude": 72.5714
-    },
-    "openingHoursSpecification": {
-      "@type": "OpeningHoursSpecification",
-      "dayOfWeek": [
-        "Monday",
-        "Tuesday",
-        "Wednesday",
-        "Thursday",
-        "Friday"
-      ],
-      "opens": "09:00",
-      "closes": "18:00"
-    }
-  };
-
-  const websiteSchema = {
-    "@context": "https://schema.org",
-    "@type": "WebSite",
-    name: "Maction Consulting",
-    url: SITE_URL,
-    publisher: {
-      "@type": "Organization",
-      name: "Maction Consulting",
-      url: SITE_URL,
-    },
-  };
-
-  return (
-    <>
-      <Script
-        id="organization-jsonld"
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(orgSchema) }}
-      />
-      <Script
-        id="localbusiness-jsonld"
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(businessSchema) }}
-      />
-      <Script
-        id="website-jsonld"
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteSchema) }}
-      />
-    </>
-  );
+  return <JsonLdScript data={graph} />;
 }

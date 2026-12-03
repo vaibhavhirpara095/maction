@@ -11,6 +11,10 @@ export interface Service {
   icon: LucideIcon;
   title: string;
   shortDescription: string;
+  /** <title> text (layout template appends the brand). Falls back to `title`. */
+  seoTitle?: string;
+  /** Meta description (~150 chars). Falls back to `shortDescription`. */
+  seoDescription?: string;
   overview: string;
   capabilities: string[];
   deliverables: string[];
@@ -24,6 +28,9 @@ export const SERVICES: Service[] = [
     slug: "market-research",
     icon: Search,
     title: "Market Research Services",
+    seoTitle: "Market Research Services & Insights",
+    seoDescription:
+      "Market research services covering market sizing (TAM/SAM/SOM), consumer and brand research, concept and product testing, and competitive intelligence.",
     shortDescription:
       "Understand markets, customers, and competition with rigorous primary and secondary research that de-risks your biggest decisions.",
     overview:
@@ -46,6 +53,9 @@ export const SERVICES: Service[] = [
     slug: "data-analytics",
     icon: BarChart3,
     title: "Data Analytics",
+    seoTitle: "Data Analytics & Predictive Modelling",
+    seoDescription:
+      "Data analytics services: statistical and predictive modelling, customer segmentation, churn and CLV analysis, data cleaning, and BI dashboards.",
     shortDescription:
       "Turn raw, scattered data into decision-ready insight with statistical modelling, segmentation, and clear dashboards.",
     overview:
@@ -68,6 +78,9 @@ export const SERVICES: Service[] = [
     slug: "business-marketing-consulting",
     icon: Briefcase,
     title: "Business & Marketing Consulting",
+    seoTitle: "Business & Marketing Consulting Services",
+    seoDescription:
+      "Evidence-based business and marketing consulting: growth and market-entry strategy, brand positioning, pricing, and go-to-market planning.",
     shortDescription:
       "Translate insight into action — growth strategy, market entry, positioning, and pricing built on evidence.",
     overview:
@@ -90,6 +103,9 @@ export const SERVICES: Service[] = [
     slug: "research-support-services",
     icon: ClipboardList,
     title: "Research Support Services",
+    seoTitle: "Research Support Services & Fieldwork",
+    seoDescription:
+      "Research support for agencies and researchers: survey programming, fieldwork and panel management, data processing, coding, translation and tabulation.",
     shortDescription:
       "Power your research operations — survey programming, global fieldwork, data processing, and reporting support.",
     overview:

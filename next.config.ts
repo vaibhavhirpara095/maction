@@ -49,6 +49,12 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     return [
+      // Individual team profiles were removed; send old links to the team section.
+      {
+        source: "/about/team/:slug",
+        destination: "/about#team",
+        permanent: true,
+      },
       {
         source: "/our-services",
         destination: "/services",

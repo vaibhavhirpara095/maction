@@ -37,7 +37,16 @@ const FIELDS: Field[] = [
   { name: "company", label: "Company", placeholder: "Your company name" },
 ];
 
-export default function ContactForm() {
+interface ContactFormProps {
+  /**
+   * Heading level for the "Contact Us" title. The standalone /contact-us page
+   * renders it as its h1; on the homepage it is an in-page h2. Same styling.
+   */
+  headingLevel?: "h1" | "h2";
+}
+
+export default function ContactForm({ headingLevel = "h2" }: ContactFormProps = {}) {
+  const Heading = headingLevel;
   const router = useRouter();
   const { trackFormSubmit } = useAnalytics();
   const [submitError, setSubmitError] = useState<string | null>(null);
@@ -95,7 +104,7 @@ export default function ContactForm() {
     <section className="bg-slate-50 py-16 sm:py-20 md:py-24">
       <div className="mx-auto max-w-7xl px-6">
         <MotionReveal className="mb-10 text-center md:mb-12" y={18}>
-          <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold">Contact Us</h2>
+          <Heading className="text-3xl sm:text-4xl md:text-5xl font-bold">Contact Us</Heading>
           <p className="mt-4 text-base sm:text-lg text-gray-600">
             Let&apos;s discuss your business challenges and opportunities.
           </p>

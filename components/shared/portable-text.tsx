@@ -30,10 +30,12 @@ function buildComponents(): PortableTextComponents {
 
   return {
     block: {
+      // The page template already renders the article title as the only h1,
+      // so an h1 typed in the CMS body is demoted to h2 (same styling).
       h1: ({ children }) => (
-        <h1 className="mt-10 mb-4 text-3xl font-black leading-tight text-slate-900 md:text-4xl">
+        <h2 className="mt-10 mb-4 text-3xl font-black leading-tight text-slate-900 md:text-4xl">
           {children}
-        </h1>
+        </h2>
       ),
       h2: ({ children, value }) => (
         <h2

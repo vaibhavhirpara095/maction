@@ -64,9 +64,9 @@ export default function Footer() {
                                 height={16}
                                 className="h-auto rounded-sm border border-slate-200"
                             />
-                            <h3 className="text-lg font-semibold">
+                            <h2 className="text-lg font-semibold">
                                 INDIA
-                            </h3>
+                            </h2>
                         </div>
 
                         <p className="text-sm leading-6 text-gray-600">
@@ -98,9 +98,9 @@ export default function Footer() {
                                     height={16}
                                     className="h-auto rounded-sm border border-slate-200"
                                 />
-                                <h3 className="text-lg font-semibold">
+                                <h2 className="text-lg font-semibold">
                                     USA
-                                </h3>
+                                </h2>
                             </div>
 
                             <p className="text-sm">
@@ -147,9 +147,9 @@ export default function Footer() {
 
                     {/* Services */}
                     <div>
-                        <h3 className="mb-5 text-lg font-semibold">
+                        <h2 className="mb-5 text-lg font-semibold">
                             Our Services
-                        </h3>
+                        </h2>
 
                         <div className="flex flex-col gap-3 text-gray-600 footer-links-col">
                             {SERVICES.map((service) => (
@@ -163,9 +163,9 @@ export default function Footer() {
 
                     {/* Industry Sectors */}
                     <div>
-                        <h3 className="mb-5 text-lg font-semibold">
+                        <h2 className="mb-5 text-lg font-semibold">
                             Industry Sectors
-                        </h3>
+                        </h2>
 
                         <div className="flex flex-col gap-3 text-gray-600 footer-links-col">
                             {FOOTER_INDUSTRY_SLUGS.map((slug) => {
@@ -184,9 +184,9 @@ export default function Footer() {
 
                     {/* Company */}
                     <div>
-                        <h3 className="mb-5 text-lg font-semibold">
+                        <h2 className="mb-5 text-lg font-semibold">
                             Company
-                        </h3>
+                        </h2>
 
                         <div className="flex flex-col gap-3 text-gray-600 footer-links-col">
                             {COMPANY_LINKS.map((link) => (
@@ -199,9 +199,9 @@ export default function Footer() {
 
                     {/* Support */}
                     <div>
-                        <h3 className="mb-5 text-lg font-semibold">
+                        <h2 className="mb-5 text-lg font-semibold">
                             Support
-                        </h3>
+                        </h2>
 
                         <div className="flex flex-col gap-3 text-gray-600 footer-links-col">
                             {SUPPORT_LINKS.map((link) => (

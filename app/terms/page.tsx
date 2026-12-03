@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Terms of Service",
   description: "The terms governing your use of the Maction Consulting website and services.",
-  alternates: { canonical: "/terms" },
-};
+  path: "/terms",
+});
 
 // NOTE: Placeholder terms for layout/SEO. Replace with copy reviewed by legal
 // counsel before launch.

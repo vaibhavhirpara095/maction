@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowRight } from "lucide-react";
@@ -21,15 +22,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const industry = getIndustryBySlug(slug);
   if (!industry) return {};
-  return {
+  return pageMetadata({
     title: industry.seoTitle ?? `${industry.name} Research & Analytics`,
     description: industry.seoDescription ?? industry.description,
-    alternates: { canonical: `/industries/${industry.slug}` },
-    openGraph: {
-      title: `${industry.seoTitle ?? industry.name} | Maction Consulting`,
-      description: industry.seoDescription ?? industry.description,
-    },
-  };
+    path: `/industries/${industry.slug}`,
+  });
 }
 
 /** Section shell — one place for the page's vertical rhythm and anchor offset. */
